@@ -1,4 +1,3 @@
-
 from sqlalchemy.orm import Session
 
 from database.models import RegistrationRequest
@@ -8,6 +7,7 @@ from backend.schemas import SubscriberCreate
 def create_connection_request(db: Session, data: SubscriberCreate):
     request = RegistrationRequest(
         subscriber_id=None,
+        telegram_user_id=data.telegram_user_id,
         request_type="connection",
         status="pending",
         details={

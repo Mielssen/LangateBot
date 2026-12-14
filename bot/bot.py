@@ -12,6 +12,12 @@ from bot.handlers.start import start_command, help_command
 from bot.handlers.registration import registration_handler
 from bot.handlers.account import account_handler
 from bot.handlers.profile import profile_handler
+from bot.handlers.services import (
+    balance_handler,
+    payments_handler,
+    requests_handler,
+    support_handler
+)
 
 load_dotenv()
 
@@ -26,11 +32,15 @@ def run_bot():
 
     application.add_handler(registration_handler)
     application.add_handler(account_handler)
+    application.add_handler(support_handler)
 
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(CommandHandler("help", help_command))
 
     application.add_handler(profile_handler)
+    application.add_handler(balance_handler)
+    application.add_handler(payments_handler)
+    application.add_handler(requests_handler)
 
     application.add_handler(
         MessageHandler(

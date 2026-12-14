@@ -1,11 +1,26 @@
 from telegram import ReplyKeyboardMarkup, KeyboardButton
 
+
 def main_menu():
     keyboard = [
-        [KeyboardButton("📝 Реєстрація абонента")],
-        [KeyboardButton("🔗 Прив'язати особовий рахунок")],
-        [KeyboardButton("👤 Мій профіль")],
-        [KeyboardButton("ℹ️ Допомога")]
+        [
+            KeyboardButton("👤 Мій профіль"),
+            KeyboardButton("💳 Мій баланс")
+        ],
+        [
+            KeyboardButton("📄 Історія платежів"),
+            KeyboardButton("📝 Мої заявки")
+        ],
+        [
+            KeyboardButton("🔗 Прив'язати особовий рахунок")
+        ],
+        [
+            KeyboardButton("📝 Реєстрація абонента"),
+            KeyboardButton("🛠 Підтримка")
+        ],
+        [
+            KeyboardButton("ℹ️ Допомога")
+        ]
     ]
 
     return ReplyKeyboardMarkup(

@@ -10,6 +10,7 @@ class SubscriberCreate(BaseModel):
     email: str | None = None
     address: str = Field(min_length=5, max_length=255)
     consent_given: bool
+    telegram_user_id: int | None = Field(default=None, gt=0)
 
     @field_validator("full_name")
     @classmethod
@@ -121,3 +122,6 @@ class RegistrationRequestResponse(BaseModel):
     request_type: str
     status: str
     comment: str | None
+
+class ServiceRequestCreate(BaseModel):
+    message: str = Field(min_length=5, max_length=2000)

@@ -99,6 +99,9 @@ class RegistrationRequest(Base):
     subscriber_id: Mapped[int | None] = mapped_column(
         ForeignKey("subscribers.id"), nullable=True
     )
+    telegram_user_id: Mapped[int | None] = mapped_column(
+        BigInteger, nullable=True, index=True
+    )
     request_type: Mapped[str] = mapped_column(
         String(50), nullable=False
     )

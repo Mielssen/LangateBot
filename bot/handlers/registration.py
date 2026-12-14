@@ -193,7 +193,8 @@ async def get_consent(
         "phone": context.user_data["phone"],
         "email": context.user_data["email"],
         "address": context.user_data["address"],
-        "consent_given": True
+        "consent_given": True,
+        "telegram_user_id": update.effective_user.id
     }
 
     try:
