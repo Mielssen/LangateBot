@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -5,7 +6,8 @@ from database.database import get_db
 from database.models import (
     Subscriber,
     PersonalAccount,
-    TelegramLink
+    TelegramLink,
+    Payment
 )
 from backend.schemas import AccountLinkRequest, AccountResponse
 
@@ -70,24 +72,6 @@ def link_telegram_account(
     }
 
 
-@router.get("/{account_number}", response_model=AccountResponse)
-def get_account(
-    account_number: str,
-    db: Session = Depends(get_db)
-):
-    account = db.query(PersonalAccount).filter(
-        PersonalAccount.account_number == account_number
-    ).first()
-
-    if not account:
-        raise HTTPException(
-            status_code=404,
-            detail="Особовий рахунок не знайдено"
-        )
-
-    return account
-
-
 @router.get("/telegram/{telegram_user_id}")
 def get_telegram_account(
     telegram_user_id: int,
@@ -122,6 +106,74 @@ def get_telegram_account(
         "phone": subscriber.phone,
         "address": subscriber.address,
         "account_number": account.account_number,
-        "balance": account.balance,
-        "status": account.status
+        "balance": float(account.balance),
+        "status": account.status,
+        "tariff_name": account.tariff_name,
+        "speed_mbps": account.speed_mbps
     }
+
+
+@router.get(
+    "/telegram/{telegram_user_id}/payments"
+)
+def get_telegram_payments(
+    telegram_user_id: int,
+    db: Session = Depends(get_db)
+):
+    link = db.query(TelegramLink).filter(
+        TelegramLink.telegram_user_id == telegram_user_id
+    ).first()
+
+    if not link:
+        raise HTTPException(
+            status_code=404,
+            detail="Telegram не прив'язаний до особового рахунку"
+        )
+
+    account = db.query(PersonalAccount).filter(
+        PersonalAccount.subscriber_id == link.subscriber_id
+    ).first()
+
+    if not account:
+        raise HTTPException(
+            status_code=404,
+            detail="Особовий рахунок не знайдено"
+        )
+
+    payments = db.query(Payment).filter(
+        Payment.account_id == account.id
+    ).order_by(
+        Payment.payment_date.desc()
+    ).all()
+
+    return [
+        {
+            "id": payment.id,
+            "amount": float(payment.amount),
+            "payment_date": payment.payment_date.isoformat(),
+            "status": payment.status,
+            "description": payment.description
+        }
+        for payment in payments
+    ]
+
+
+@router.get(
+    "/{account_number}",
+    response_model=AccountResponse
+)
+def get_account(
+    account_number: str,
+    db: Session = Depends(get_db)
+):
+    account = db.query(PersonalAccount).filter(
+        PersonalAccount.account_number == account_number
+    ).first()
+
+    if not account:
+        raise HTTPException(
+            status_code=404,
+            detail="Особовий рахунок не знайдено"
+        )
+
+    return account

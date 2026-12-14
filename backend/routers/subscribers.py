@@ -1,10 +1,15 @@
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database.database import get_db
-from backend.schemas import SubscriberCreate, SubscriberResponse
+from backend.schemas import (
+    SubscriberCreate,
+    SubscriberResponse,
+    RegistrationRequestResponse
+)
 from backend.services.subscriber_service import (
-    register_subscriber,
+    create_connection_request,
     get_subscriber
 )
 
@@ -14,23 +19,30 @@ router = APIRouter(
 )
 
 
-@router.post("", response_model=SubscriberResponse, status_code=201)
+@router.post(
+    "",
+    response_model=RegistrationRequestResponse,
+    status_code=201
+)
 def create_subscriber(
     data: SubscriberCreate,
     db: Session = Depends(get_db)
 ):
     try:
-        subscriber = register_subscriber(db, data)
-        return subscriber
+        return create_connection_request(db, data)
 
-    except ValueError as error:
+    except Exception:
+        db.rollback()
         raise HTTPException(
-            status_code=409,
-            detail=str(error)
+            status_code=500,
+            detail="Не вдалося створити заявку на підключення"
         )
 
 
-@router.get("/{subscriber_id}", response_model=SubscriberResponse)
+@router.get(
+    "/{subscriber_id}",
+    response_model=SubscriberResponse
+)
 def read_subscriber(
     subscriber_id: int,
     db: Session = Depends(get_db)

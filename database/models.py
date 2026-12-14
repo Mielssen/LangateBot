@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from sqlalchemy import (
@@ -7,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     JSON,
+    Numeric,
     String,
     Text,
 )
@@ -56,7 +58,15 @@ class PersonalAccount(Base):
     status: Mapped[str] = mapped_column(
         String(30), default="active"
     )
-    balance: Mapped[float] = mapped_column(default=0.0)
+    balance: Mapped[float] = mapped_column(
+        Numeric(10, 2), default=0.0
+    )
+    tariff_name: Mapped[str] = mapped_column(
+        String(100), default="Базовий"
+    )
+    speed_mbps: Mapped[int] = mapped_column(
+        Integer, default=100
+    )
 
     subscriber: Mapped["Subscriber"] = relationship(
         back_populates="account"
@@ -103,4 +113,25 @@ class RegistrationRequest(Base):
 
     subscriber: Mapped["Subscriber | None"] = relationship(
         back_populates="requests"
+    )
+
+
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("personal_accounts.id"), nullable=False, index=True
+    )
+    amount: Mapped[float] = mapped_column(
+        Numeric(10, 2), nullable=False
+    )
+    payment_date: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow
+    )
+    status: Mapped[str] = mapped_column(
+        String(30), default="completed"
+    )
+    description: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
     )

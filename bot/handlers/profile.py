@@ -27,16 +27,20 @@ async def show_profile(
         if response.status_code == 200:
             data = response.json()
 
+
             await update.message.reply_text(
                 "👤 Ваш профіль абонента\n\n"
                 f"ПІБ: {data['full_name']}\n"
                 f"Телефон: {data['phone']}\n"
                 f"Адреса: {data['address']}\n\n"
                 f"Особовий рахунок: {data['account_number']}\n"
-                f"Баланс: {data['balance']} грн\n"
-                f"Статус: {data['status']}",
+                f"Баланс: {data['balance']:.2f} грн\n"
+                f"Статус рахунку: {data['status']}\n\n"
+                f"Тариф: {data['tariff_name']}\n"
+                f"Швидкість: {data['speed_mbps']} Мбіт/с",
                 reply_markup=main_menu()
             )
+
 
         elif response.status_code == 404:
             await update.message.reply_text(

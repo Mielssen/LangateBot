@@ -99,6 +99,7 @@ class AccountLinkRequest(BaseModel):
         return value
 
 
+
 class AccountResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -107,6 +108,9 @@ class AccountResponse(BaseModel):
     subscriber_id: int
     status: str
     balance: float
+    tariff_name: str
+    speed_mbps: int
+
 
 
 class RegistrationRequestResponse(BaseModel):

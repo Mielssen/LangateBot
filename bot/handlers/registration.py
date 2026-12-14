@@ -164,6 +164,7 @@ async def get_address(
     return CONSENT
 
 
+
 async def get_consent(
     update: Update,
     context: ContextTypes.DEFAULT_TYPE
@@ -203,16 +204,17 @@ async def get_consent(
             )
 
         if response.status_code == 201:
-            subscriber = response.json()
+            request = response.json()
 
             await update.message.reply_text(
-                "✅ Реєстрацію успішно завершено!\n\n"
-                f"Абонент: {subscriber['full_name']}\n"
-                f"Телефон: {subscriber['phone']}\n"
-                f"ID абонента: {subscriber['id']}\n\n"
-                "Ваші дані збережено в тестовій системі.\n"
-                "Для прив'язки Telegram скористайтеся "
-                "відповідним пунктом меню.",
+                "✅ Заявку на підключення успішно створено!\n\n"
+                f"Номер заявки: {request['id']}\n"
+                f"ПІБ: {payload['full_name']}\n"
+                f"Телефон: {payload['phone']}\n\n"
+                "Статус: Очікує опрацювання.\n\n"
+                "Представник компанії має опрацювати "
+                "вашу заявку. Після підтвердження "
+                "буде створено особовий рахунок.",
                 reply_markup=main_menu()
             )
 
@@ -222,31 +224,25 @@ async def get_consent(
             except ValueError:
                 detail = None
 
-            if isinstance(detail, str):
-                error = detail
-            elif response.status_code == 409:
-                error = "Абонент із таким номером телефону вже зареєстрований."
-            else:
-                error = (
-                    "Перевірте правильність введених даних "
-                    "або спробуйте пізніше."
-                )
+            error = detail if isinstance(detail, str) else (
+                "Не вдалося створити заявку. Спробуйте пізніше."
+            )
 
             await update.message.reply_text(
-                "❌ Не вдалося зареєструвати абонента.\n\n"
-                f"{error}",
+                f"❌ {error}",
                 reply_markup=main_menu()
             )
 
     except httpx.RequestError:
         await update.message.reply_text(
-            "❌ Не вдалося з'єднатися з сервером API.\n"
+            "❌ Не вдалося з'єднатися з сервером API. "
             "Переконайтеся, що Backend запущений.",
             reply_markup=main_menu()
         )
 
     context.user_data.clear()
     return ConversationHandler.END
+
 
 
 async def cancel_registration(
