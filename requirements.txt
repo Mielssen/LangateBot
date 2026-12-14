@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-telegram-bot
+sqlalchemy
+pymysql
+python-dotenv
+httpx
+pydantic
